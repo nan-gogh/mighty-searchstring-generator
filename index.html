@@ -830,6 +830,13 @@ body.opening #mode-info-btn{
   100%{ opacity: 1; transform: translate3d(var(--start-x, 0px), var(--end-y, 0px), 0) scale(0); }
 }
 
+/* Stop decorative work while the document is not visible. */
+html.page-hidden *,
+html.page-hidden *::before,
+html.page-hidden *::after {
+  animation-play-state: paused !important;
+}
+
 @keyframes bottom-pulse-anim{
   0%{ height: var(--bottom-pulse-height, 50vh); opacity: 0.25; }
   50%{ height: var(--bottom-pulse-max, 100vh); opacity: 0.75; }
@@ -957,12 +964,12 @@ const TRANSLATIONS = {
     copyError: 'Kopieren fehlgeschlagen',
     infoText: {
       usage: 'VERWENDUNG',
-      usageContent: 'Kopiere den Suchstring manuell aus dem Textfeld oder drücke den großen Knopf darüber, um ihn in deine Zwischenablage zu speichern. Füge den Suchstring dann in die Pokémon GO Suchleiste ein, um alle mächtigen Pokémon in deiner Pokémon Aufbewahrung zu finden. Es bietet sich an, den gefundenen mächtigen Pokemon einen dedizierten Tag zuzuwiesen, um sie zukünftig leichter wiederzufinden.',
+      usageContent: 'Wähle zuerst dieselbe Sprache wie in Pokémon GO. Drücke den großen Knopf oder kopiere den Mächtigen Suchstring manuell aus dem Textfeld darunter, wenn du kein Fan von großen Knöpfen bist. Füge den Suchstring dann in die Pokémon GO Suchleiste ein, um alle mächtigen Pokémon in deiner Pokémon Aufbewahrung zu finden. Es bietet sich an, den gefundenen mächtigen Pokemon einen dedizierten Tag zuzuwiesen, um sie zukünftig leichter wiederzufinden.',
       limitations: 'RATIONALE',
-      limitationsContent: 'Die Suchleiste von Pokémon GO kennt keinen "mächtig" Suchbegriff und erlaubt nur simple AND‑Verknüpfungen (&) und OR-Logik (,). Fortgeschrittene Bedingungen, wie Klammern oder Verschachtelung sind nicht möglich. Um also alle mächtigen Pokémon in einer Aufbewahrung zu finden, muss jede Kombination aus Pokémon, Form und Fangalter einzeln aufgeführt werden. Zusätzlich dazu muss das Fangalter dynamisch berechnet werden, da sich die Event-Zeiträume, in denen mächtige Pokémon gefangen werden konnten, mit der Zeit verschieben.',
+      limitationsContent: 'Die Suchleiste von Pokémon GO kennt keinen "mächtig" Suchbegriff und erlaubt nur simple AND‑Verknüpfungen (&) und OR-Logik (,). Fortgeschrittene Bedingungen, wie Klammern oder Verschachtelung sind nicht möglich. Um also alle mächtigen Pokémon in einer Aufbewahrung zu finden, werden Pokémon-Art, Form und Fangalter durch verknüpfte Bedingungen gefiltert. Zusätzlich dazu muss das Fangalter dynamisch berechnet werden, da sich die Event-Zeiträume, in denen mächtige Pokémon gefangen werden konnten, mit der Zeit verschieben.',
       details: 'DETAILS',
-      dnf: 'Disjunktive Normalform',
-      dnfContent: 'Jede gültige Kombination wird einzeln gelistet.',
+      cnf: 'Konjunktive Normalform',
+      cnfContent: 'Kommas verbinden Alternativen mit ODER; & verknüpft diese Gruppen mit UND. ! schließt einen Suchbegriff aus. Zum Beispiel bedeutet !103,alola: Eine andere Art als Kokowei oder die Alola-Form. So gelten Form- und Altersbedingungen nur für die jeweilige Art, ohne lange Artenlisten zu wiederholen.',
       autoAge: 'Automatischer Altersfilter',
       autoAgeContent: 'Die Zeiträume werden dynamisch berechnet.',
       remarks: 'ANMERKUNGEN',
@@ -973,7 +980,36 @@ const TRANSLATIONS = {
       eventIntel: 'EVENT INTEL',
       event2024: 'Naturzone 23.–24.11.2024',
       event2025: 'Naturzone 15.–16.11.2025',
+      event2026: 'Naturzone weltweit 14.–15.11.2026',
+      event2026InPerson: 'Naturzone Sendai / Mexiko-Stadt 6.–8.11.2026',
+      event2026Shared: 'Zusätzlich die oben aufgeführten Pokémon von 2026.',
+      event2026Locations: 'Lapras: nur Sendai. Resladero: nur Mexiko-Stadt.',
       pokemon: {
+        '068': 'Machomei mit modischer Jacke',
+        '103': 'Alola-Kokowei',
+        '131': 'Lapras',
+        '184': 'Azumarill',
+        '212': 'Scherox',
+        '230': 'Seedraking',
+        '306': 'Stolloss',
+        '330': 'Libelldra',
+        '365': 'Walraisa',
+        '376': 'Metagross',
+        '380': 'Latias',
+        '381': 'Latios',
+        '395': 'Impoleon',
+        '411': 'Bollterus',
+        '462': 'Magnezone',
+        '534': 'Meistagrif',
+        '598': 'Tentantel',
+        '612': 'Maxax',
+        '635': 'Trikephalo',
+        '701': 'Resladero',
+        '706': 'Viscogon',
+        '715': 'UHaFnir',
+        '784': 'Grandiras',
+        '959': 'Granforgita',
+        '980': 'Suelord',
         '003': 'Bisaflor',
         '018': 'Tauboss',
         '038': 'Alola-Vulnona',
@@ -1022,12 +1058,12 @@ const TRANSLATIONS = {
     copyError: 'Copy failed',
     infoText: {
       usage: 'USAGE',
-      usageContent: 'Copy the search string from the text field manually or press the large button above to save it to your clipboard. Then paste the search string into the Pokémon GO search bar to find all mighty Pokémon in your Pokémon storage. Consider assigning a dedicated tag to any mighty Pokémon you find so you can locate them more easily later.',
+      usageContent: 'First select the same language as your Pokémon GO game. Press the large button or copy the mighty search string from the text field below manually if you are not a fan of large buttons. Then paste the search string into the Pokémon GO search bar to find all mighty Pokémon in your Pokémon storage. Consider assigning a dedicated tag to any mighty Pokémon you find so you can locate them more easily later.',
       limitations: 'RATIONALE',
-      limitationsContent: 'The Pokémon GO search bar does not know a ‘mighty’ search keyword and only supports simple AND operators (&) and OR logic (,). Advanced conditions such as parentheses or nesting are not possible. Therefore, to find all mighty Pokémon in storage, every combination of Pokémon, form, and catch age has to be listed individually. Additionally, the catch age must be calculated dynamically, since the event time periods during which mighty Pokémon could be caught shift over time.',
+      limitationsContent: 'The Pokémon GO search bar does not know a ‘mighty’ search keyword and only supports simple AND operators (&) and OR logic (,). Advanced conditions such as parentheses or nesting are not possible. Therefore, to find all mighty Pokémon in storage, species, form, and catch age are filtered through combined conditions. Additionally, the catch age must be calculated dynamically, since the event time periods during which mighty Pokémon could be caught shift over time.',
       details: 'DETAILS',
-      dnf: 'Disjunctive Normal Form',
-      dnfContent: 'Each valid combination is listed individually.',
+      cnf: 'Conjunctive Normal Form',
+      cnfContent: 'Commas join alternatives with OR; & joins those groups with AND. ! excludes a search term. For example, !103,alola means: a species other than Exeggutor, or the Alolan form. This applies form and age conditions only to the relevant species without repeating long species lists.',
       autoAge: 'Automatic Age Filter',
       autoAgeContent: 'Time periods are calculated dynamically.',
       remarks: 'REMARKS',
@@ -1038,7 +1074,36 @@ const TRANSLATIONS = {
       eventIntel: 'EVENT INTEL',
       event2024: 'Wild Area Nov 23–24, 2024',
       event2025: 'Wild Area Nov 15–16, 2025',
+      event2026: 'Wild Area Global Nov 14–15, 2026',
+      event2026InPerson: 'Wild Area Sendai / Mexico City Nov 6–8, 2026',
+      event2026Shared: 'Also includes the 2026 Pokémon listed above.',
+      event2026Locations: 'Lapras: Sendai only. Hawlucha: Mexico City only.',
       pokemon: {
+        '068': 'Machamp wearing a modern jacket',
+        '103': 'Alolan Exeggutor',
+        '131': 'Lapras',
+        '184': 'Azumarill',
+        '212': 'Scizor',
+        '230': 'Kingdra',
+        '306': 'Aggron',
+        '330': 'Flygon',
+        '365': 'Walrein',
+        '376': 'Metagross',
+        '380': 'Latias',
+        '381': 'Latios',
+        '395': 'Empoleon',
+        '411': 'Bastiodon',
+        '462': 'Magnezone',
+        '534': 'Conkeldurr',
+        '598': 'Ferrothorn',
+        '612': 'Haxorus',
+        '635': 'Hydreigon',
+        '701': 'Hawlucha',
+        '706': 'Goodra',
+        '715': 'Noivern',
+        '784': 'Kommo-o',
+        '959': 'Tinkaton',
+        '980': 'Clodsire',
         '003': 'Venusaur',
         '018': 'Pidgeot',
         '038': 'Alolan Ninetales',
@@ -1213,31 +1278,46 @@ function updateUILanguage() {
   }
 }
 
-const MEGASTRING_TEMPLATE = `40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,78,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,38,galar,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,78,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,110,alola,galar,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,78,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,38,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,78,3*,4*&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,alter2024&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,wp1500-&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,!getauscht&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,xl,xxl&40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480-482,galar,alola,3*,4*&alter2025,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&alter2025,alter2024&alter2025,wp1500-&alter2025,!getauscht&alter2025,xl,xxl&alter2025,3*,4*&wp1500-,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&wp1500-,alter2024&wp1500-&wp1500-,!getauscht&wp1500-,xl,xxl&wp1500-,3*,4*&!getauscht,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&!getauscht,alter2024&!getauscht,wp1500-&!getauscht&!getauscht,xl,xxl&!getauscht,3*,4*&xl,xxl,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&xl,xxl,alter2024&xl,xxl,wp1500-&xl,xxl,!getauscht&xl,xxl&xl,xxl,3*,4*&3*,4*,018,076,130,405,545,596,697,748,003,062,149,160,466,473,604,691&3*,4*,alter2024&3*,4*,wp1500-&3*,4*,!getauscht&3*,4*,xl,xxl&3*,4*`;
+// Species are grouped by their eligible event windows. Keep existing rosters intact.
+const MIGHTY_GROUPS = [
+  { ranges: ['range24'], ids: [18,76,130,405,545,596,697,748,3,62,149,160,466,473,604,691] },
+  { ranges: ['range25'], ids: [40,248,303,359,623,858,862,908,210,229,282,430,445,452,461,480,481,482,110,38,78] },
+  // Official November 2026 rosters (including ticketed Latias / Latios):
+  // https://pokemongo.com/gowildarea/global
+  // https://pokemongo.com/gowildarea/sendai/gameplay
+  // https://pokemongo.com/gowildarea/mexico-city/gameplay
+  { ranges: ['range26', 'range26InPerson'], ids: [103,184,212,230,306,330,365,376,380,381,395,462,534,598,612,635,706,715,959,980] },
+  { ranges: ['range26InPerson'], ids: [68,131,411,701,784] }
+];
 
-function generateTemplate(r24, r25){
-  const lang = currentLang || 'de';
-  
-  // Language-specific replacements
-  const ageKeyword = lang === 'de' ? 'alter' : 'age';
-  const tradedKeyword = lang === 'de' ? 'getauscht' : 'traded';
-  const cpKeyword = lang === 'de' ? 'wp' : 'cp';
-  
-  // Replace placeholders in the megastring
-  let result = MEGASTRING_TEMPLATE
-    .replace(/alter2024/g, r24)
-    .replace(/alter2025/g, r25)
-    .replace(/alter/g, ageKeyword)
-    .replace(/getauscht/g, tradedKeyword)
-    .replace(/wp/g, `${cpKeyword}`);
-  
-  return result;
+// Compact CNF, compared with the expanded query in-game in German.
+// Comma-OR groups bind inside &-AND clauses; no parentheses are emitted.
+function generateTemplate(ranges){
+  const german = currentLang === 'de';
+  const ids = MIGHTY_GROUPS.flatMap(group => group.ids);
+  const clauses = [ids.join(',')];
+
+  // !species OR age: only this species must satisfy its event window(s).
+  for (const group of MIGHTY_GROUPS) {
+    const ages = group.ranges.map(key => ranges[key]).join(',');
+    for (const id of group.ids) clauses.push(`!${id},${ages}`);
+  }
+
+  // Positive regional filters retain the forms used in the in-game comparison.
+  clauses.push('!38,alola', '!78,galar', '!110,galar', '!103,alola', '!706,kalos');
+  clauses.push(`!68,${german ? 'kostümiert' : 'costume'}`);
+  clauses.push(german ? 'wp1500-' : 'cp1500-', german ? '!getauscht' : '!traded', 'xl,xxl', '3*,4*');
+  return clauses.join('&');
 }
 
 const EVENT24_START = new Date(Date.UTC(2024, 10, 23, 0, 0, 0));
 const EVENT24_END   = new Date(Date.UTC(2024, 10, 24, 23, 59, 59));
 const EVENT25_START = new Date(Date.UTC(2025, 10, 15, 0, 0, 0));
 const EVENT25_END   = new Date(Date.UTC(2025, 10, 16, 23, 59, 59));
+const EVENT26_START = new Date(Date.UTC(2026, 10, 14, 0, 0, 0));
+const EVENT26_END   = new Date(Date.UTC(2026, 10, 15, 23, 59, 59));
+const EVENT26_IN_PERSON_START = new Date(Date.UTC(2026, 10, 6, 0, 0, 0));
+const EVENT26_IN_PERSON_END   = new Date(Date.UTC(2026, 10, 8, 23, 59, 59));
 
 /* ========================================================================
    STATE MANAGEMENT
@@ -1443,9 +1523,12 @@ class CrownParticlesSmall {
     this.container = document.querySelector('.crown-particles-small');
     this.crownEl = document.querySelector('.header-crown');
     this.particleCount = 8;
+    this.pendingParticles = new Set();
+    this.frame = null;
   }
 
   init() {
+    this.cancelPending();
     if(!this.container) return;
     // Clear existing
     Array.from(this.container.children).forEach(el => el.remove());
@@ -1473,8 +1556,9 @@ class CrownParticlesSmall {
       const crownCenterX = (crownRect.left + crownRect.width / 2) - containerRect.left;
       const crownCenterY = (crownRect.top + crownRect.height / 8 + crownRect.height * 0.05) - containerRect.top;
 
-      p.style.left = (crownCenterX + x - size / 2) + 'px';
-      p.style.top = (crownCenterY + y - size / 2) + 'px';
+      p.style.left = '0px';
+      p.style.top = '0px';
+      p.style.translate = `${crownCenterX + x - size / 2}px ${crownCenterY + y - size / 2}px`;
 
       // Flight distance relative to crown height - dramatically shortened
       const flightY = -(crownRect.height * 0.45 + Math.random() * crownRect.height * 0.08);
@@ -1489,21 +1573,39 @@ class CrownParticlesSmall {
 
       this.container.appendChild(p);
 
-      // Randomize position on each animation iteration
-      p.addEventListener('animationiteration', () => {
-        const crownRect = this.crownEl.getBoundingClientRect();
-        const containerRect = this.container.getBoundingClientRect();
+      p.addEventListener('animationiteration', () => this.queuePosition(p));
+    }
+  }
+
+  cancelPending() {
+    if(this.frame !== null) cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.pendingParticles.clear();
+  }
+
+  queuePosition(p) {
+    if(document.hidden) return;
+    this.pendingParticles.add(p);
+    if(this.frame !== null) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null;
+      if(document.hidden) { this.pendingParticles.clear(); return; }
+      // Read geometry once per frame, before writing any particle styles.
+      const crownRect = this.crownEl.getBoundingClientRect();
+      const containerRect = this.container.getBoundingClientRect();
+      const centerX = crownRect.left + crownRect.width / 2 - containerRect.left;
+      const centerY = crownRect.top + crownRect.height * 0.175 - containerRect.top;
+      for(const particle of this.pendingParticles) {
         const angle = Math.random() * Math.PI * 2;
         const radius = Math.random() * crownRect.width * 0.4;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius * 0.25;
-        const crownCenterX = (crownRect.left + crownRect.width / 2) - containerRect.left;
-        const crownCenterY = (crownRect.top + crownRect.height / 8 + crownRect.height * 0.05) - containerRect.top;
-        const size = parseFloat(p.style.width);
-        p.style.left = (crownCenterX + x - size / 2) + 'px';
-        p.style.top = (crownCenterY + y - size / 2) + 'px';
-      });
-    }
+        const size = parseFloat(particle.style.width);
+        const x = centerX + Math.cos(angle) * radius - size / 2;
+        const y = centerY + Math.sin(angle) * radius * 0.25 - size / 2;
+        // Individual translate composes with the flight's animated transform.
+        particle.style.translate = `${x}px ${y}px`;
+      }
+      this.pendingParticles.clear();
+    });
   }
 }
 
@@ -1531,9 +1633,13 @@ function initParticles(count){
 
 /* Info text previously shown in the popover — now generated so it can include live ranges */
 function getInfoText(){
-  const { range24, range25 } = buildRanges();
+  const { range24, range25, range26, range26InPerson } = buildRanges();
   const t = TRANSLATIONS[currentLang].infoText;
   const p = t.pokemon;
+  const listSpecies = group => [...group.ids].sort((a, b) => a - b).map(id => {
+    const key = String(id).padStart(3, '0');
+    return `#${key} ${p[key]}`;
+  }).join('\n');
   
   return `${t.usage}
 
@@ -1547,8 +1653,8 @@ ${t.limitationsContent}
 
 ${t.details}
 
-${t.dnf}
-${t.dnfContent}
+${t.cnf}
+${t.cnfContent}
 
 ${t.autoAge}
 ${t.autoAgeContent}
@@ -1608,6 +1714,18 @@ ${t.event2025}
 #480 ${p['480']}
 #481 ${p['481']}
 #482 ${p['482']}
+
+${t.event2026}
+${range26}
+
+${listSpecies(MIGHTY_GROUPS[2])}
+
+${t.event2026InPerson}
+${range26InPerson}
+
+${t.event2026Shared}
+${listSpecies(MIGHTY_GROUPS[3])}
+${t.event2026Locations}
 `;
 }
 
@@ -1628,7 +1746,9 @@ function buildRanges(){
   const min25 = daysSince(EVENT25_END);
   const max25 = daysSince(EVENT25_START);
   const r25 = `${ageKeyword}${min25}-${max25}`;
-  return { range24: r24, range25: r25 };
+  const r26 = `${ageKeyword}${daysSince(EVENT26_END)}-${daysSince(EVENT26_START)}`;
+  const r26InPerson = `${ageKeyword}${daysSince(EVENT26_IN_PERSON_END)}-${daysSince(EVENT26_IN_PERSON_START)}`;
+  return { range24: r24, range25: r25, range26: r26, range26InPerson: r26InPerson };
 }
 
 /* ========================================================================
@@ -1636,8 +1756,7 @@ function buildRanges(){
    ======================================================================== */
 
 function generateFinalString(){
-  const { range24, range25 } = buildRanges();
-  return generateTemplate(range24,range25)
+  return generateTemplate(buildRanges())
     .split('&').map(g => g.trim().replace(/,+/g, ',').replace(/^,|,$/g, ''))
     .filter(g => g.length > 0).join('&').replace(/\s+/g, ' ');
 }
@@ -1666,6 +1785,7 @@ function renderPreview(){
 
 function scheduleMidnightUpdate(){
   if(timer) clearTimeout(timer);
+  if(document.hidden) return;
   // Use UTC midnight so the update runs at 00:00 UTC regardless of local timezone
   const now = new Date();
   // Construct the next UTC midnight in milliseconds since epoch
@@ -1846,7 +1966,19 @@ if(window.visualViewport) {
   window.visualViewport.addEventListener('resize', debounceResize(ResizeManager.updateParticlesAndGlow, 150));
 }
 
-document.addEventListener('visibilitychange', ()=>{ !document.hidden && (renderPreview(), scheduleMidnightUpdate()); });
+function syncPageVisibility() {
+  document.documentElement.classList.toggle('page-hidden', document.hidden);
+  if(document.hidden) {
+    clearTimeout(timer);
+    clearTimeout(_resizeTimer);
+    crownParticlesSmall.cancelPending();
+  } else {
+    renderPreview();
+    scheduleMidnightUpdate();
+  }
+}
+document.addEventListener('visibilitychange', syncPageVisibility);
+syncPageVisibility();
 
 // Prevent pinch-to-zoom on mobile
 document.addEventListener('gesturestart', function(e) {
@@ -1953,10 +2085,9 @@ document.addEventListener('touchmove', function(e) {
   (function(){
     const headerEl = document.querySelector('.header-svg-container');
     const root = document.documentElement;
-    let lastDPR = window.devicePixelRatio;
 
     function updateHeaderGlow(){
-      if(!headerEl) return;
+      if(!headerEl || document.hidden) return;
       const r = headerEl.getBoundingClientRect();
       // center of header in viewport percentages
       const x = ((r.left + r.width * 0.5) / Math.max(window.innerWidth, 1)) * 100;
@@ -1984,10 +2115,21 @@ document.addEventListener('touchmove', function(e) {
     window.addEventListener('orientationchange', scheduleUpdate, {passive:true});
     window.addEventListener('load', updateHeaderGlow);
 
-    // Some browsers change devicePixelRatio on zoom — poll for changes and update
-    setInterval(() => {
-      if(window.devicePixelRatio !== lastDPR){ lastDPR = window.devicePixelRatio; updateHeaderGlow(); }
-    }, 250);
+    // Re-arm the resolution query after each zoom/DPR change; no idle polling.
+    function watchResolution() {
+      const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      query.addEventListener('change', () => {
+        watchResolution();
+        scheduleUpdate();
+      }, { once: true });
+    }
+    watchResolution();
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) {
+        if(resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+        resizeFrame = null;
+      } else scheduleUpdate();
+    });
 
     // initial
     updateHeaderGlow();
