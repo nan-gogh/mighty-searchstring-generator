@@ -11,6 +11,8 @@ let now = Date.parse('2026-11-22T12:00:00Z');
 class Clock extends Date { static now() { return now; } }
 const section = (start, end) => script.slice(script.indexOf(start), script.indexOf(end));
 const app = vm.runInNewContext([
+  fs.readFileSync(path.join(__dirname, '..', 'game-locales.js'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'ui-locales.js'), 'utf8'),
   section('const TRANSLATIONS', 'function detectLanguage'),
   section('const MIGHTY_GROUPS', '/* ========================================================================\n   STATE MANAGEMENT'),
   section('function getInfoText', 'function renderPreview'),

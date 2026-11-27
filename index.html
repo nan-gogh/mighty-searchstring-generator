@@ -120,13 +120,13 @@ body{
   justify-content:flex-start;
   min-height:100vh;
   padding:clamp(12px, 3vw, 28px);
-  padding-top: 80px;
+  padding-top: 28px;
   box-sizing:border-box;
 }
 
 body.centered{
   justify-content: center;
-  padding-top: 80px;
+  padding-top: 28px;
 }
 
 /* Radial glow positioned at crown location, covering full viewport without clipping */
@@ -330,10 +330,8 @@ textarea{
   width:100%;
   min-height:clamp(140px, 30vw, 220px);
   max-height:clamp(50vh, 70vh, 80vh);
-  /* symmetric vertical / horizontal padding to avoid visual horizontal shift on narrow screens */
   padding: 0;
   margin-top: clamp(20px, 4vw, 30px);
-  margin-left: clamp(2px, 0vw, 5px);
     border:none;
     background:var(--color-yellow-bright);
     color:var(--color-gold-darker);
@@ -876,35 +874,28 @@ html.page-hidden *::after {
   animation: btn-press 220ms ease-out;
 }
 
-/* Language toggle button */
-#lang-toggle{
-  --anchor: translateX(-50%);
-  position: fixed;
-  top: clamp(12px, 3vw, 20px);
-  left: 50%;
-  transform: var(--anchor);
-  background: rgba(var(--gold-rgb), 1);
-  color: var(--color-yellow-bright);
-  border: none;
-  border-radius: var(--button-border-radius);
-  padding: clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 18px);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(0.75rem, 2vw, 0.9rem);
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  z-index: 50;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-
-#lang-toggle:active{
-  --btn-press-scale: 1.1;
-  background: var(--color-gold-brighter);
-  color: var(--color-yellow-bright);
-  animation: btn-press 220ms ease-out;
-}
+/* Extras uses two fixed-width tabs; only the underline animates between them. */
+html.pointer-input #content-panel button:focus { outline: none; box-shadow: none; }
+#content-panel { --text-inset: 2px; margin-top: 8px; height: clamp(220px, 35vw, 300px); display: flex; flex-direction: column; }
+#content-panel [hidden] { display: none !important; }
+#text-section { display: flex; flex: 1; min-height: 0; }
+#content-panel textarea { flex: 1; min-height: 0; margin-top: 0; margin-inline-start: var(--text-inset); font-family: var(--font-mono), system-ui, sans-serif; }
+#extras-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; margin-bottom: 8px; border-bottom: 1px solid rgba(var(--gold-rgb), .25); }
+#extras-tabs::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 50%; height: 2px; border-radius: 2px; background: var(--color-gold-darker); transform: translateX(0); transition: transform 180ms ease-in-out; pointer-events: none; }
+#extras-tabs[data-tab="info"]::after { transform: translateX(100%); }
+#extras-tabs button { min-width: 0; min-height: 44px; padding: 4px; border: 0; background: transparent; color: var(--color-gold-darker); font: inherit; font-size: 13px; cursor: pointer; touch-action: manipulation; opacity: .65; }
+#tab-language { text-transform: uppercase; }
+#extras-tabs button[aria-selected="true"] { opacity: 1; }
+#language-section { display: flex; flex: 1; min-height: 0; }
+#language-options { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+#language-options::-webkit-scrollbar { width: 0; height: 0; }
+#language-options button { display: flex; align-items: center; gap: 8px; flex: none; width: 100%; min-height: 32px; padding-block: 4px; padding-inline: var(--text-inset) 12px; border: 0; border-radius: 0; background: transparent; color: var(--color-gold-darker); font: 13px/1.4 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere; cursor: pointer; touch-action: pan-y; }
+#language-options button::before { content: '✓'; width: 1em; flex: none; visibility: hidden; }
+#language-options button[aria-pressed="true"]::before { visibility: visible; }
+/* Keep keyboard focus visible without restoring outlined rows. */
+html:not(.pointer-input) #language-options button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 4px; }
+html:not(.pointer-input) button:focus-visible { outline: 2px solid var(--color-gold-darker); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .header-actions.language-flip { animation: none; } #extras-tabs::after { transition: none; } }
 
 /* ========================================================================
    MEDIA QUERIES & ACCESSIBILITY
@@ -927,7 +918,6 @@ html.page-hidden *::after {
 </head>
 <body class="opening">
   <div id="fade-overlay" aria-hidden="true"></div>
-  <button id="lang-toggle" aria-label="Switch language">DE</button>
   <div class="grid-background" aria-hidden="true"></div>
   <div class="bottom-pulse" aria-hidden="true"></div>
   <div class="particles" aria-hidden="true"></div>
@@ -942,12 +932,23 @@ html.page-hidden *::after {
   <div class="header-actions">
     <div class="card">
         <button class="btn-clipboard">MIGHTY</button>
-      <textarea id="output" readonly></textarea>
-      <button id="mode-info-btn" class="btn">INFO</button>
+      <div id="content-panel">
+        <div id="extras-tabs" role="tablist" data-tab="language" hidden>
+          <button id="tab-language" role="tab" aria-selected="true" aria-controls="language-section">Language</button>
+          <button id="tab-info" role="tab" aria-selected="false" aria-controls="text-section" tabindex="-1">Info</button>
+        </div>
+        <div id="language-section" role="tabpanel" aria-labelledby="tab-language" hidden>
+          <div id="language-options"></div>
+        </div>
+        <div id="text-section"><textarea id="output" readonly></textarea></div>
+      </div>
+      <button id="mode-info-btn" class="btn">EXTRAS</button>
     </div>
   </div>
 </header>
 
+<script src="./game-locales.js"></script>
+<script src="./ui-locales.js"></script>
 <script>
 /* ========================================================================
    CONSTANTS & CONFIGURATION
@@ -983,70 +984,7 @@ const TRANSLATIONS = {
       event2026: 'Naturzone weltweit 14.–15.11.2026',
       event2026InPerson: 'Naturzone Sendai / Mexiko-Stadt 6.–8.11.2026',
       event2026Shared: 'Zusätzlich die oben aufgeführten Pokémon von 2026.',
-      event2026Locations: 'Lapras: nur Sendai. Resladero: nur Mexiko-Stadt.',
-      pokemon: {
-        '068': 'Machomei mit modischer Jacke',
-        '103': 'Alola-Kokowei',
-        '131': 'Lapras',
-        '184': 'Azumarill',
-        '212': 'Scherox',
-        '230': 'Seedraking',
-        '306': 'Stolloss',
-        '330': 'Libelldra',
-        '365': 'Walraisa',
-        '376': 'Metagross',
-        '380': 'Latias',
-        '381': 'Latios',
-        '395': 'Impoleon',
-        '411': 'Bollterus',
-        '462': 'Magnezone',
-        '534': 'Meistagrif',
-        '598': 'Tentantel',
-        '612': 'Maxax',
-        '635': 'Trikephalo',
-        '701': 'Resladero',
-        '706': 'Viscogon',
-        '715': 'UHaFnir',
-        '784': 'Grandiras',
-        '959': 'Granforgita',
-        '980': 'Suelord',
-        '003': 'Bisaflor',
-        '018': 'Tauboss',
-        '038': 'Alola-Vulnona',
-        '040': 'Knuddeluff',
-        '062': 'Quappo',
-        '076': 'Geowaz',
-        '078': 'Galar-Galoppa',
-        '110': 'Galar-Smogmog',
-        '130': 'Garados',
-        '149': 'Dragoran',
-        '160': 'Impergator',
-        '210': 'Granbull',
-        '229': 'Hundemon',
-        '248': 'Despotar',
-        '282': 'Guardevoir',
-        '303': 'Flunkifer',
-        '359': 'Absol',
-        '405': 'Luxtra',
-        '430': 'Kramshef',
-        '445': 'Knakrack',
-        '452': 'Toxiquak',
-        '461': 'Snibunna',
-        '466': 'Elevoltek',
-        '473': 'Mamutel',
-        '480': 'Selfe',
-        '481': 'Vesprit',
-        '482': 'Tobutz',
-        '545': 'Cerapendra',
-        '596': 'Voltula',
-        '604': 'Zapplarang',
-        '623': 'Golurk',
-        '697': 'Monargoras',
-        '748': 'Aggrostella',
-        '858': 'Silembrim',
-        '862': 'Barrikadax',
-        '908': 'Maskagato'
-      }
+      event2026Locations: 'Lapras: nur Sendai. Resladero: nur Mexiko-Stadt.'
     }
   },
   en: {
@@ -1077,70 +1015,7 @@ const TRANSLATIONS = {
       event2026: 'Wild Area Global Nov 14–15, 2026',
       event2026InPerson: 'Wild Area Sendai / Mexico City Nov 6–8, 2026',
       event2026Shared: 'Also includes the 2026 Pokémon listed above.',
-      event2026Locations: 'Lapras: Sendai only. Hawlucha: Mexico City only.',
-      pokemon: {
-        '068': 'Machamp wearing a modern jacket',
-        '103': 'Alolan Exeggutor',
-        '131': 'Lapras',
-        '184': 'Azumarill',
-        '212': 'Scizor',
-        '230': 'Kingdra',
-        '306': 'Aggron',
-        '330': 'Flygon',
-        '365': 'Walrein',
-        '376': 'Metagross',
-        '380': 'Latias',
-        '381': 'Latios',
-        '395': 'Empoleon',
-        '411': 'Bastiodon',
-        '462': 'Magnezone',
-        '534': 'Conkeldurr',
-        '598': 'Ferrothorn',
-        '612': 'Haxorus',
-        '635': 'Hydreigon',
-        '701': 'Hawlucha',
-        '706': 'Goodra',
-        '715': 'Noivern',
-        '784': 'Kommo-o',
-        '959': 'Tinkaton',
-        '980': 'Clodsire',
-        '003': 'Venusaur',
-        '018': 'Pidgeot',
-        '038': 'Alolan Ninetales',
-        '040': 'Wigglytuff',
-        '062': 'Poliwrath',
-        '076': 'Golem',
-        '078': 'Galarian Rapidash',
-        '110': 'Galarian Weezing',
-        '130': 'Gyarados',
-        '149': 'Dragonite',
-        '160': 'Feraligatr',
-        '210': 'Granbull',
-        '229': 'Houndoom',
-        '248': 'Tyranitar',
-        '282': 'Gardevoir',
-        '303': 'Mawile',
-        '359': 'Absol',
-        '405': 'Luxray',
-        '430': 'Honchkrow',
-        '445': 'Garchomp',
-        '452': 'Toxicroak',
-        '461': 'Weavile',
-        '466': 'Electivire',
-        '473': 'Mamoswine',
-        '480': 'Uxie',
-        '481': 'Mesprit',
-        '482': 'Azelf',
-        '545': 'Scolipede',
-        '596': 'Galvantula',
-        '604': 'Eelektross',
-        '623': 'Golurk',
-        '697': 'Tyrantrum',
-        '748': 'Toxapex',
-        '858': 'Hatterene',
-        '862': 'Obstagoon',
-        '908': 'Meowscarada'
-      }
+      event2026Locations: 'Lapras: Sendai only. Hawlucha: Mexico City only.'
     }
   }
 };
@@ -1149,67 +1024,110 @@ const TRANSLATIONS = {
    LANGUAGE SYSTEM
    ======================================================================== */
 
+for(const [locale, ui] of Object.entries(EXTRA_UI)) {
+  TRANSLATIONS[locale] = { ...ui, copySuccess: '✓' };
+}
+
+const POKEMON_DISPLAY_VARIANTS = {
+  '038': 'alola',
+  '068': 'jacket',
+  '078': 'galar',
+  '103': 'alola',
+  '110': 'galar'
+};
+
+for(const [locale, ui] of Object.entries(TRANSLATIONS)) {
+  const pokemon = { ...GAME_LOCALES[locale].pokemon };
+  const formats = POKEMON_NAME_FORMATS[locale];
+  for(const [id, variant] of Object.entries(POKEMON_DISPLAY_VARIANTS)) {
+    pokemon[id] = formats[variant].replace('{name}', pokemon[id]);
+  }
+  ui.infoText = { ...ui.infoText, pokemon };
+}
+
 function detectLanguage() {
-  const stored = localStorage.getItem('pokemon-lang');
-  if (stored && (stored === 'de' || stored === 'en')) return stored;
-  
-  const browserLang = navigator.language || navigator.userLanguage;
-  return browserLang.startsWith('de') ? 'de' : 'en';
+  let stored;
+  try { stored = localStorage.getItem('pokemon-lang'); } catch(e) {}
+  if (stored && Object.hasOwn(TRANSLATIONS, stored)) return stored;
+  for(const language of navigator.languages || [navigator.language || navigator.userLanguage]) {
+    const locale = resolveLocale(language);
+    if(locale) return locale;
+  }
+  return 'en';
+}
+
+let extrasTab = 'language';
+function selectExtrasTab(tab, focus = false) {
+  if(tab !== 'language' && tab !== 'info') return;
+  extrasTab = tab;
+  renderPreview();
+  if(focus) document.getElementById(`tab-${tab}`).focus();
+}
+
+function renderLanguageOptions() {
+  const options = document.getElementById('language-options');
+  // Keep the same buttons to preserve scroll position and focus across updates.
+  if(!options.children.length) {
+    for(const locale of Object.keys(LOCALE_META)) {
+      const button = document.createElement('button');
+      button.dataset.language = locale;
+      button.lang = locale;
+      button.textContent = LOCALE_META[locale].name;
+      options.appendChild(button);
+    }
+  }
+  for(const button of options.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === currentLang));
+  }
+}
+
+// A scrolling list cannot select on initial contact: wait for a clean tap.
+// All pointer input stays in Pointer Events; there are no click/hover handlers.
+function bindLanguageList(options) {
+  let tap = null;
+  const cancel = () => { tap = null; };
+  options.addEventListener('pointerdown', event => {
+    cancel();
+    const button = event.target.closest('[data-language]');
+    if(!event.isPrimary || event.button !== 0 || !button || !options.contains(button)) return;
+    tap = { id: event.pointerId, x: event.clientX, y: event.clientY, scroll: options.scrollTop, button };
+  }, { passive: true });
+  options.addEventListener('pointermove', event => {
+    if(tap && event.pointerId === tap.id && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8) cancel();
+  }, { passive: true });
+  options.addEventListener('pointercancel', cancel);
+  options.addEventListener('lostpointercapture', cancel);
+  options.addEventListener('scroll', cancel, { passive: true });
+  options.addEventListener('pointerup', event => {
+    const candidate = tap;
+    cancel();
+    if(!candidate || event.pointerId !== candidate.id || !event.isPrimary ||
+       Math.hypot(event.clientX - candidate.x, event.clientY - candidate.y) > 8 ||
+       options.scrollTop !== candidate.scroll) return;
+    const rect = candidate.button.getBoundingClientRect();
+    if(event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
+    setLanguage(candidate.button.dataset.language);
+  });
+  options.addEventListener('keydown', event => {
+    const button = event.target.closest('[data-language]');
+    if(button && (event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+      event.preventDefault();
+      setLanguage(button.dataset.language);
+    }
+  });
 }
 
 function setLanguage(lang) {
+  if(!TRANSLATIONS[lang]) return;
   currentLang = lang;
-  localStorage.setItem('pokemon-lang', lang);
-  
-  // Update language toggle button immediately for instant feedback
-  const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) {
-    langToggle.innerText = lang === 'de' ? 'EN' : 'DE';
-    langToggle.setAttribute('aria-label', lang === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');
-  }
-  
-  // Trigger language change animation
-  const headerActions = document.querySelector('.header-actions');
-  if (headerActions) {
-    headerActions.classList.add('language-flip');
-    
-    // Disable lang toggle during animation
-    if (langToggle) {
-      langToggle.style.pointerEvents = 'none';
-      langToggle.style.cursor = 'default';
-    }
-    
-    // Update language at the exact middle of the animation (when rotated 90deg and invisible)
-    setTimeout(() => {
-      // Reset clipboard button state at the same moment language changes (while button is invisible)
-      const clipboardBtn = document.querySelector('.btn-clipboard');
-      if (clipboardBtn) {
-        if (clipboardBtn._timeout) clearTimeout(clipboardBtn._timeout);
-        clipboardBtn.classList.remove('success', 'error');
-        if (clipboardBtn._savedMinHeight !== undefined) {
-          clipboardBtn.style.minHeight = clipboardBtn._savedMinHeight || '';
-          delete clipboardBtn._savedMinHeight;
-        }
-        delete clipboardBtn._timeout;
-      }
-      
-      updateUILanguage();
-      renderPreview();
-    }, 300); // Exactly half of the 600ms animation duration
-    
-    // Remove the animation class and re-enable button after it completes
-    setTimeout(() => {
-      headerActions.classList.remove('language-flip');
-      if (langToggle) {
-        langToggle.style.pointerEvents = '';
-        langToggle.style.cursor = '';
-      }
-    }, 600);
-  } else {
-    // Fallback if element not found
-    updateUILanguage();
-    renderPreview();
-  }
+  try { localStorage.setItem('pokemon-lang', lang); } catch(e) {}
+  const button = document.querySelector('.btn-clipboard');
+  if(button._timeout) clearTimeout(button._timeout);
+  button.classList.remove('success', 'error');
+  button._origText = TRANSLATIONS[lang].title;
+  updateUILanguage();
+  renderPreview();
+  document.querySelector(`[data-language="${currentLang}"]`)?.focus({ preventScroll: true });
 }
 
 // Function to measure text width
@@ -1237,7 +1155,7 @@ function fitTextToButton(button) {
       high = mid - 1;
     }
   }
-  button.style.fontSize = best - margin + 'px';
+  button.style.fontSize = Math.max(8, best - margin) + 'px';
 }
 
 function updateUILanguage() {
@@ -1253,14 +1171,7 @@ function updateUILanguage() {
   
   // Update info button if not showing back
   if (infoBtn && infoBtn.getAttribute('data-info-open') !== 'true') {
-    infoBtn.innerText = t.infoBtn;
-  }
-  
-  // Update language toggle button
-  const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) {
-    langToggle.innerText = currentLang === 'de' ? 'EN' : 'DE';
-    langToggle.setAttribute('aria-label', currentLang === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');
+    infoBtn.innerText = LOCALE_META[currentLang].extras;
   }
   
   // Update document language attribute and page title for accessibility
@@ -1293,7 +1204,7 @@ const MIGHTY_GROUPS = [
 // Compact CNF, compared with the expanded query in-game in German.
 // Comma-OR groups bind inside &-AND clauses; no parentheses are emitted.
 function generateTemplate(ranges){
-  const german = currentLang === 'de';
+  const terms = GAME_LOCALES[currentLang].search;
   const ids = MIGHTY_GROUPS.flatMap(group => group.ids);
   const clauses = [ids.join(',')];
 
@@ -1304,9 +1215,9 @@ function generateTemplate(ranges){
   }
 
   // Positive regional filters retain the forms used in the in-game comparison.
-  clauses.push('!38,alola', '!78,galar', '!110,galar', '!103,alola', '!706,kalos');
-  clauses.push(`!68,${german ? 'kostümiert' : 'costume'}`);
-  clauses.push(german ? 'wp1500-' : 'cp1500-', german ? '!getauscht' : '!traded', 'xl,xxl', '3*,4*');
+  clauses.push(`!38,${terms.alola}`, `!78,${terms.galar}`, `!110,${terms.galar}`, `!103,${terms.alola}`, `!706,${terms.kalos}`);
+  clauses.push(`!68,${terms.costume}`);
+  clauses.push(`${terms.cp}1500-`, `!${terms.traded}`, `${terms.xl},${terms.xxl}`, '3*,4*');
   return clauses.join('&');
 }
 
@@ -1687,6 +1598,7 @@ ${t.event2024}
 #545 ${p['545']}
 #596 ${p['596']}
 #604 ${p['604']}
+#691 ${p['691']}
 #697 ${p['697']}
 #748 ${p['748']}
 
@@ -1739,7 +1651,7 @@ function daysSince(date){
 }
 
 function buildRanges(){
-  const ageKeyword = currentLang === 'de' ? 'alter' : 'age';
+  const ageKeyword = GAME_LOCALES[currentLang].search.age;
   const min24 = daysSince(EVENT24_END);
   const max24 = daysSince(EVENT24_START);
   const r24 = `${ageKeyword}${min24}-${max24}`;
@@ -1769,17 +1681,36 @@ function renderPreview(){
   if(!output) return;
   searchString = generateFinalString();
   cachedString = searchString;
-  output.value = cachedString;
-  // if info was shown in the textarea, close that state and update the Info button label
-  const t = TRANSLATIONS[currentLang];
-  try{
-    if(infoBtn && infoBtn.getAttribute('data-info-open') === 'true'){
-      infoBtn.setAttribute('data-info-open','false');
-      infoBtn.innerText = t.infoBtn;
-    }
-  }catch(e){}
-  requestAnimationFrame(() => { if(output) output.scrollTop = 0; });
-  // After rendering new content recompute whether the body should be centered
+  const open = infoBtn.getAttribute('data-info-open') === 'true';
+  const scroll = output.scrollTop;
+  output.value = open ? getInfoText() : searchString;
+  output.scrollTop = scroll;
+  const meta = LOCALE_META[currentLang];
+  const tabs = document.getElementById('extras-tabs');
+  tabs.hidden = !open;
+  tabs.dataset.tab = extrasTab;
+  tabs.setAttribute('aria-label', meta.extras);
+  document.getElementById('language-section').hidden = !open || extrasTab !== 'language';
+  const textSection = document.getElementById('text-section');
+  textSection.hidden = open && extrasTab === 'language';
+  if(open) {
+    textSection.setAttribute('role', 'tabpanel');
+    textSection.setAttribute('aria-labelledby', 'tab-info');
+  } else {
+    textSection.removeAttribute('role');
+    textSection.removeAttribute('aria-labelledby');
+  }
+  for(const tab of ['language', 'info']) {
+    const button = document.getElementById(`tab-${tab}`);
+    button.textContent = tab === 'language' ? meta.language : TRANSLATIONS[currentLang].infoBtn;
+    button.setAttribute('aria-selected', String(extrasTab === tab));
+    button.tabIndex = extrasTab === tab ? 0 : -1;
+  }
+  infoBtn.innerText = open ? TRANSLATIONS[currentLang].backBtn : meta.extras;
+  infoBtn.setAttribute('aria-label', infoBtn.innerText);
+  output.setAttribute('aria-label', open ? TRANSLATIONS[currentLang].infoBtn : meta.output);
+  // Only build language choices while their tab is visible.
+  if(open && extrasTab === 'language') renderLanguageOptions();
   requestAnimationFrame(ResizeManager.updateBodyCentered);
 }
 
@@ -1824,33 +1755,48 @@ document.addEventListener('visibilitychange', () => !document.hidden && ResizeMa
    EVENT HANDLERS & INTERACTIONS
    ======================================================================== */
 
+let viewTransition = false;
 function toggleModeInfo(){
-  if(!infoBtn || !output) return;
-  const isOpen = infoBtn.getAttribute('data-info-open') === 'true';
-  const t = TRANSLATIONS[currentLang];
-
-  if(!isOpen){
-    _prevCachedString = cachedString;
-    const info = getInfoText();
-    cachedString = info;
-    output.value = info;
-    requestAnimationFrame(()=>{ if(output) output.scrollTop = 0; });
-    infoBtn.setAttribute('data-info-open', 'true');
-    infoBtn.innerText = t.backBtn;
-    requestAnimationFrame(ResizeManager.updateBodyCentered);
-  } else {
-    infoBtn.setAttribute('data-info-open', 'false');
-    infoBtn.innerText = t.infoBtn;
-    if(_prevCachedString){
-      cachedString = _prevCachedString;
-      _prevCachedString = undefined;
-      output.value = cachedString;
-      requestAnimationFrame(()=>{ if(output) output.scrollTop = 0; });
-      requestAnimationFrame(ResizeManager.updateBodyCentered);
-    } else {
-      renderPreview();
+  if(viewTransition) return;
+  const panel = document.querySelector('.header-actions');
+  const change = () => {
+    const opening = infoBtn.getAttribute('data-info-open') !== 'true';
+    infoBtn.setAttribute('data-info-open', String(opening));
+    if(opening) {
+      extrasTab = 'language';
     }
-  }
+    renderPreview();
+    output.scrollTop = 0;
+  };
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+  viewTransition = true;
+  infoBtn.disabled = true;
+  panel.classList.add('language-flip');
+  setTimeout(change, 300);
+  setTimeout(() => {
+    panel.classList.remove('language-flip');
+    infoBtn.disabled = false;
+    viewTransition = false;
+  }, 600);
+}
+
+document.addEventListener('pointerdown', () => document.documentElement.classList.add('pointer-input'), { capture: true, passive: true });
+document.addEventListener('keydown', event => {
+  if(event.key === 'Tab' || event.key === 'Enter' || event.key === ' ') document.documentElement.classList.remove('pointer-input');
+}, true);
+
+function bindActivation(element, action) {
+  element.addEventListener('pointerdown', event => {
+    if(!event.isPrimary || event.button !== 0 || element.disabled) return;
+    event.preventDefault();
+    element.focus();
+    action();
+  });
+  element.addEventListener('keydown', event => {
+    if((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+      event.preventDefault(); action();
+    }
+  });
 }
 
 function _setButtonState(btn, text, state){
@@ -1921,24 +1867,21 @@ const _attachUIListeners = ()=>{
     clipboardEl._origText = clipboardEl.innerText;
     resizeObserver.observe(clipboardEl);
     setTimeout(() => fitTextToButton(clipboardEl), 100);
-    clipboardEl.addEventListener('click', (e)=>{
-      copyAndNotify(clipboardEl);
+    bindActivation(clipboardEl, () => copyAndNotify(clipboardEl));
+  }
+  bindActivation(infoBtn, toggleModeInfo);
+  for(const tab of ['language', 'info']) {
+    const button = document.getElementById(`tab-${tab}`);
+    bindActivation(button, () => selectExtrasTab(tab));
+    button.addEventListener('keydown', event => {
+      if(!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      document.documentElement.classList.remove('pointer-input');
+      const target = event.key === 'Home' ? 'language' : event.key === 'End' ? 'info' : tab === 'language' ? 'info' : 'language';
+      selectExtrasTab(target, true);
     });
   }
-  if(infoBtn){
-    infoBtn.addEventListener('click', (e)=>{
-      toggleModeInfo();
-    });
-  }
-  
-  // Language toggle button
-  const langToggle = document.getElementById('lang-toggle');
-  if(langToggle){
-    langToggle.addEventListener('click', ()=>{
-      const newLang = currentLang === 'de' ? 'en' : 'de';
-      setLanguage(newLang);
-    });
-  }
+  bindLanguageList(document.getElementById('language-options'));
 };
 
 /* ========================================================================
