@@ -930,7 +930,7 @@ html:not(.pointer-input) button:focus-visible { outline: 2px solid var(--color-g
   </div>
   <div class="header-actions">
     <div class="card">
-        <button class="btn-clipboard">MIGHTY</button>
+        <button type="button" class="btn-clipboard">MIGHTY</button>
       <div id="content-panel">
         <div id="extras-tabs" role="tablist" data-tab="language" hidden>
           <button id="tab-language" role="tab" aria-selected="true" aria-controls="language-section">Language</button>
@@ -1847,15 +1847,15 @@ function _setButtonState(btn, text, state){
   }, ms);
 }
 
-function copyAndNotify(btn){
-  const button = btn || document.querySelector('.btn-clipboard');
-  const t = TRANSLATIONS[currentLang];
-  navigator.clipboard.writeText(searchString || generateFinalString()).then(()=>{
-    renderPreview();
-    _setButtonState(button, t.copySuccess, 'success');
-  }, ()=>{
-    _setButtonState(button, t.copyError, 'error');
-  });
+async function copyAndNotify(button) {
+  try {
+    await navigator.clipboard.writeText(searchString || generateFinalString());
+  } catch {
+    _setButtonState(button, TRANSLATIONS[currentLang].copyError, 'error');
+    return;
+  }
+  renderPreview();
+  _setButtonState(button, TRANSLATIONS[currentLang].copySuccess, 'success');
 }
 
 // Attach event listeners instead of using inline onclick attributes. Listeners
@@ -1866,7 +1866,8 @@ const _attachUIListeners = ()=>{
     clipboardEl._origText = clipboardEl.innerText;
     resizeObserver.observe(clipboardEl);
     setTimeout(() => fitTextToButton(clipboardEl), 100);
-    bindActivation(clipboardEl, () => copyAndNotify(clipboardEl));
+    // Touch grants user activation on release, so copy on native button activation.
+    clipboardEl.addEventListener('click', () => copyAndNotify(clipboardEl));
   }
   bindActivation(infoBtn, toggleModeInfo);
   for(const tab of ['language', 'info']) {
